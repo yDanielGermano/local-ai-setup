@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: always
+    ports:
+      - "3000:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Conexão com o Ollama do Windows Host
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      # Nome personalizado do seu painel de IAs locais
+      - WEBUI_NAME=D-Oryzon Local IAs
+      # Desabilita o auto-registro de novos usuários externos por segurança
+      - ENABLE_SIGNUP=False
+      # Ativa a pesquisa autónoma na Web por padrão para as IAs locais
+      - ENABLE_RAG_WEB_SEARCH=True
+      # Define o motor de busca padrão (100% gratuito e sem necessidade de chave de API)
+      - RAG_WEB_SEARCH_ENGINE=duckduckgo
+      # Quantidade de resultados a serem raspados na busca
+      - RAG_WEB_SEARCH_RESULT_LIMIT=3
+      # Otimização para injetar contexto de documentos/web no System Prompt da IA
+      - RAG_SYSTEM_CONTEXT=True
+      # Habilita geração de chaves de API para uso em integrações e scripts
+      - ENABLE_API_KEY=True
+    volumes:
+      # Mantém os seus chats, memórias e preferências persistidos
+      - open-webui-data:/app/backend/data
+    networks:
+      - d-oryzon-net
+
+  homeassistant:
+    image: homeassistant/home-assistant:stable
+    container_name: homeassistant
+    restart: always
+    ports:
+      - "8123:8123"
+    volumes:
+      # Persiste todas as automações e integrações de voz do Home Assistant
+      - homeassistant-config:/config
+    networks:
+      - d-oryzon-net
+
+volumes:
+  open-webui-data:
+  homeassistant-config:
+
+networks:
+  d-oryzon-net:
+    name: ollama_default
+    external: true
