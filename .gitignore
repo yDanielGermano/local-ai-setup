@@ -1,0 +1,9 @@
+# Ignorar perfil de memória local com dados sensíveis
+daniel_profile.md
+
+# Arquivos de sistema e IDEs
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
